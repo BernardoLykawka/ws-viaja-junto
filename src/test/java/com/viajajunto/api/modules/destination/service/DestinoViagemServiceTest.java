@@ -7,6 +7,8 @@ import static org.mockito.Mockito.*;
 import com.viajajunto.api.core.exception.BusinessRuleException;
 import com.viajajunto.api.core.exception.ResourceNotFoundException;
 import com.viajajunto.api.core.security.TripSecurityService;
+import com.viajajunto.api.modules.activity.entity.AtividadeViagemEntity;
+import com.viajajunto.api.modules.activity.repository.AtividadeViagemRepository;
 import com.viajajunto.api.modules.destination.dto.CreateDestinoViagemDTO;
 import com.viajajunto.api.modules.destination.dto.DestinoViagemResponseDTO;
 import com.viajajunto.api.modules.destination.dto.UpdateDestinoViagemDTO;
@@ -19,6 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InOrder;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -38,6 +41,9 @@ class DestinoViagemServiceTest {
 
     @Mock
     private TripSecurityService tripSecurityService;
+
+    @Mock
+    private AtividadeViagemRepository atividadeViagemRepository;
 
     @InjectMocks
     private DestinoViagemService destinoViagemService;
@@ -153,11 +159,16 @@ class DestinoViagemServiceTest {
                 .viagem(sampleViagem)
                 .build();
 
+        AtividadeViagemEntity atividade = AtividadeViagemEntity.builder().id(30L).destinoViagem(destino).build();
         when(destinoViagemRepository.findById(20L)).thenReturn(Optional.of(destino));
+        when(atividadeViagemRepository.findAllByDestinoViagemIdOrderByDataHorarioAsc(20L)).thenReturn(List.of(atividade));
 
         destinoViagemService.removeDestino(1L, 20L, 10L);
 
-        verify(destinoViagemRepository).delete(destino);
+        // As atividades do destino saem antes dele (senão a chave estrangeira impede a exclusão).
+        InOrder ordem = inOrder(atividadeViagemRepository, destinoViagemRepository);
+        ordem.verify(atividadeViagemRepository).deleteAll(List.of(atividade));
+        ordem.verify(destinoViagemRepository).delete(destino);
     }
 
     @Test
