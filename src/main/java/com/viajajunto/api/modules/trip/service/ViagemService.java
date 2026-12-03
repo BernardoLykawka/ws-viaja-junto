@@ -3,11 +3,13 @@ package com.viajajunto.api.modules.trip.service;
 import com.viajajunto.api.core.exception.BusinessRuleException;
 import com.viajajunto.api.core.exception.ResourceNotFoundException;
 import com.viajajunto.api.core.security.TripSecurityService;
+import com.viajajunto.api.modules.activity.repository.AtividadeViagemRepository;
 import com.viajajunto.api.modules.auth.dto.UserDTO;
 import com.viajajunto.api.modules.auth.entity.UserEntity;
 import com.viajajunto.api.modules.auth.repository.UserRepository;
 import com.viajajunto.api.modules.budget.entity.OrcamentoEntity;
 import com.viajajunto.api.modules.budget.repository.OrcamentoRepository;
+import com.viajajunto.api.modules.destination.repository.DestinoViagemRepository;
 import com.viajajunto.api.modules.trip.dto.*;
 import com.viajajunto.api.modules.trip.entity.MembroViagemEntity;
 import com.viajajunto.api.modules.trip.entity.PermissaoMembro;
@@ -35,6 +37,8 @@ public class ViagemService {
     private final UserRepository userRepository;
     private final OrcamentoRepository orcamentoRepository;
     private final TripSecurityService tripSecurityService;
+    private final DestinoViagemRepository destinoViagemRepository;
+    private final AtividadeViagemRepository atividadeViagemRepository;
 
     private static final String INVITE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -132,6 +136,9 @@ public class ViagemService {
     @Transactional
     public void deleteViagem(Long viagemId, Long userId) {
         ViagemEntity viagem = tripSecurityService.validateUserIsOwner(viagemId, userId);
+        // Atividades e destinos apontam para a viagem sem cascata: saem antes dela (os membros saem pela cascata).
+        atividadeViagemRepository.deleteAll(atividadeViagemRepository.findAllByViagemId(viagemId));
+        destinoViagemRepository.deleteAll(destinoViagemRepository.findAllByViagemIdOrderByOrdemVisitaAsc(viagemId));
         orcamentoRepository.deleteByViagemId(viagemId);
         viagemRepository.delete(viagem);
     }

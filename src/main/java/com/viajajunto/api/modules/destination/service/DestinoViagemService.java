@@ -2,6 +2,7 @@ package com.viajajunto.api.modules.destination.service;
 
 import static com.viajajunto.api.core.util.FallbackUtils.resolveValue;
 
+import com.viajajunto.api.modules.activity.repository.AtividadeViagemRepository;
 import com.viajajunto.api.core.exception.BusinessRuleException;
 import com.viajajunto.api.core.exception.ResourceNotFoundException;
 import com.viajajunto.api.core.security.TripSecurityService;
@@ -26,6 +27,7 @@ public class DestinoViagemService {
     private final DestinoViagemRepository destinoViagemRepository;
     private final DestinoCatalogoRepository destinoCatalogoRepository;
     private final TripSecurityService tripSecurityService;
+    private final AtividadeViagemRepository atividadeViagemRepository;
 
     @Transactional
     public DestinoViagemResponseDTO addDestinoToViagem(Long viagemId, CreateDestinoViagemDTO dto, Long userId) {
@@ -78,6 +80,8 @@ public class DestinoViagemService {
             throw new BusinessRuleException("O destino não pertence a esta viagem.");
         }
 
+        // As atividades do destino saem junto (não há cascata da entidade para elas).
+        atividadeViagemRepository.deleteAll(atividadeViagemRepository.findAllByDestinoViagemIdOrderByDataHorarioAsc(destinoId));
         destinoViagemRepository.delete(destino);
     }
 

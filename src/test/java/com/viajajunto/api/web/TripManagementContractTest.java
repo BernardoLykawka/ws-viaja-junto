@@ -133,6 +133,66 @@ class TripManagementContractTest {
     }
 
     @Test
+    @DisplayName("DELETE /trips/{id} remove a viagem junto com destinos, atividades e orçamento")
+    void shouldDeleteTripWithDestinationsAndActivities() {
+        int tripId = createTrip("Viagem Cheia Para Excluir");
+        int lisboa = createDestination(tripId, "Lisboa");
+        createDestination(tripId, "Porto");
+        given()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + OWNER)
+                .body(activity("Torre de Belém", "2026-12-02T10:00:00", 90, 60.0))
+        .when()
+                .post("/trips/{tripId}/destinations/{destinationId}/activities", tripId, lisboa)
+        .then()
+                .statusCode(201);
+
+        given()
+                .header("Authorization", "Bearer " + OWNER)
+        .when()
+                .delete("/trips/{id}", tripId)
+        .then()
+                .statusCode(204);
+
+        given()
+                .header("Authorization", "Bearer " + OWNER)
+        .when()
+                .get("/trips/{id}", tripId)
+        .then()
+                .statusCode(404);
+    }
+
+    @Test
+    @DisplayName("DELETE /trips/{tripId}/destinations/{id} remove o destino mesmo com atividades")
+    void shouldDeleteDestinationWithActivities() {
+        int tripId = createTrip("Viagem Destino Com Atividades");
+        int destinationId = createDestination(tripId, "Sintra");
+        given()
+                .contentType(ContentType.JSON)
+                .header("Authorization", "Bearer " + OWNER)
+                .body(activity("Palácio da Pena", "2026-12-03T10:00:00", 120, 80.0))
+        .when()
+                .post("/trips/{tripId}/destinations/{destinationId}/activities", tripId, destinationId)
+        .then()
+                .statusCode(201);
+
+        given()
+                .header("Authorization", "Bearer " + OWNER)
+        .when()
+                .delete("/trips/{tripId}/destinations/{id}", tripId, destinationId)
+        .then()
+                .statusCode(204);
+
+        given()
+                .header("Authorization", "Bearer " + OWNER)
+        .when()
+                .get("/trips/{tripId}/activities", tripId)
+        .then()
+                .statusCode(200)
+                .body("data", hasSize(0));
+    }
+
+    @Test
     @DisplayName("DELETE /trips/{id} remove a viagem e depois ela responde 404")
     void shouldDeleteTrip() {
         int tripId = createTrip("Viagem Para Excluir");

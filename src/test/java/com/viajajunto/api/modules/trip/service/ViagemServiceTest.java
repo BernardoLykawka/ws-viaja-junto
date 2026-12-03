@@ -2,6 +2,8 @@ package com.viajajunto.api.modules.trip.service;
 
 import com.viajajunto.api.core.exception.BusinessRuleException;
 import com.viajajunto.api.core.security.TripSecurityService;
+import com.viajajunto.api.modules.activity.repository.AtividadeViagemRepository;
+import com.viajajunto.api.modules.destination.repository.DestinoViagemRepository;
 import com.viajajunto.api.modules.auth.entity.UserEntity;
 import com.viajajunto.api.modules.auth.repository.UserRepository;
 import com.viajajunto.api.modules.budget.entity.OrcamentoEntity;
@@ -47,6 +49,12 @@ class ViagemServiceTest {
 
     @Mock
     private TripSecurityService tripSecurityService;
+
+    @Mock
+    private DestinoViagemRepository destinoViagemRepository;
+
+    @Mock
+    private AtividadeViagemRepository atividadeViagemRepository;
 
     @InjectMocks
     private ViagemService viagemService;
